@@ -326,6 +326,9 @@ void event_poll()
 #endif //RT_DX12
 	}
 
+	if (wind == window_get_front() && joy_poll())
+		idle = 0;
+
 	// Send the idle event if there were no other events
 	if (idle)
 	{

@@ -60,6 +60,7 @@ extern const ubyte DefaultKeySettingsD1X[MAX_D1X_CONTROLS];
 extern const ubyte DefaultKeySettings[3][MAX_CONTROLS];
 
 extern void kc_set_controls();
+extern int kconfig_is_changing(); // a binding in the controls menu is waiting for input
 
 //set the cruise speed to zero
 extern void reset_cruise(void);

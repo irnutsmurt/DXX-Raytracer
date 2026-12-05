@@ -68,7 +68,7 @@ int new_player_config()
 		saved_games[i].name[0] = 0;
 
 	InitWeaponOrdering (); //setup default weapon priorities
-	PlayerCfg.ControlType=0; // Assume keyboard
+	PlayerCfg.ControlType=joy_have_gamepad()?CONTROL_USING_JOYSTICK:0; // Keyboard, plus gamepad if one can be used
 	memcpy(PlayerCfg.KeySettings, DefaultKeySettings, sizeof(DefaultKeySettings));
 	memcpy(PlayerCfg.KeySettingsD1X, DefaultKeySettingsD1X, sizeof(DefaultKeySettingsD1X));
 	kc_set_controls();

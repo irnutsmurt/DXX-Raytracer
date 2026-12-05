@@ -1,0 +1,33 @@
+name: Build Windows exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "controller-support" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup MSVC Console
+      uses: TheMrMilchmann/setup-msvc-dev@v3
+      with:
+        arch: x64
+
+    - name: Configure CMake
+      run: cmake --preset directx12-win-ship
+
+    - name: Build
+      run: cmake --build ${{github.workspace}}/out/build/directx12-win-ship
+
+    - name: Upload exe
+      uses: actions/upload-artifact@v4
+      with:
+        name: descent1-directx12-win-ship
+        path: |
+          out/build/directx12-win-ship/**/descent1.exe
+          out/build/directx12-win-ship/**/descent1.pdb
+        if-no-files-found: error
