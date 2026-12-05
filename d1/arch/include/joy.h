@@ -31,5 +31,6 @@ extern void joy_hat_handler(SDL_JoyHatEvent *jhe);
 extern int joy_axis_handler(SDL_JoyAxisEvent *jae);
 extern int joy_poll(); // reads polled devices (XInput gamepads), returns nonzero if anything changed
 extern int joy_have_gamepad(); // nonzero if the XInput gamepad occupies the first axes/buttons
+extern int joy_gamepad_start_button(); // joystick button index of the gamepad's Start button, -1 if none
 
 #endif // _JOY_H

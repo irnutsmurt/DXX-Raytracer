@@ -1351,12 +1351,54 @@ void play_test_sound()
 
 #endif  //ifndef NDEBUG
 
+// Pause menu for the gamepad's Start button: everything the keyboard has on Esc and the F-keys.
+static void do_gamepad_pause_menu()
+{
+	enum { PM_RESUME, PM_OPTIONS, PM_SAVE, PM_LOAD, PM_QUIT, PM_COUNT };
+	newmenu_item m[PM_COUNT];
+	int choice;
+
+	memset(m, 0, sizeof(m));
+	m[PM_RESUME].type  = NM_TYPE_MENU; m[PM_RESUME].text  = "RESUME";
+	m[PM_OPTIONS].type = NM_TYPE_MENU; m[PM_OPTIONS].text = "OPTIONS";
+	m[PM_SAVE].type    = NM_TYPE_MENU; m[PM_SAVE].text    = "SAVE GAME";
+	m[PM_LOAD].type    = NM_TYPE_MENU; m[PM_LOAD].text    = "LOAD GAME";
+	m[PM_QUIT].type    = NM_TYPE_MENU; m[PM_QUIT].text    = "QUIT TO MAIN MENU";
+
+	choice = newmenu_do(NULL, "PAUSED", PM_COUNT, m, NULL, NULL);
+
+	switch (choice)
+	{
+		case PM_OPTIONS:
+			do_options_menu();
+			break;
+		case PM_SAVE:
+			if (!Player_is_dead && !(Game_mode & GM_MULTI))
+				state_save_all(0);
+			break;
+		case PM_LOAD:
+			if (!((Game_mode & GM_MULTI) && !(Game_mode & GM_MULTI_COOP)))
+				state_restore_all(1);
+			break;
+		case PM_QUIT:
+			if (nm_messagebox(NULL, 2, TXT_YES, TXT_NO, TXT_ABORT_GAME) == 0)
+				window_close(Game_wind);
+			break;
+	}
+}
+
 int ReadControls(d_event *event)
 {
 	int key;
 	static ubyte exploding_flag=0;
 
 	Player_fired_laser_this_frame=-1;
+
+	if (event->type == EVENT_JOYSTICK_BUTTON_DOWN && event_joystick_get_button(event) == joy_gamepad_start_button())
+	{
+		do_gamepad_pause_menu();
+		return 1;
+	}
 
 	if (Player_exploded) {
 		if (exploding_flag==0)  {

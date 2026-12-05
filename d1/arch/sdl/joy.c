@@ -361,8 +361,8 @@ static void nav_send_key(int sym, int down)
 }
 
 /* Translates gamepad input to keys for menus: D-pad/left stick = arrows,
- * A = Enter, B = Escape, Start = Enter (Escape while playing, to pause).
- * During gameplay only Start is translated, everything else goes through the bindings.
+ * A = Enter, B = Escape, Start = Enter.
+ * During gameplay nothing is translated, everything goes through the bindings.
  */
 static void pad_navigate(int suppress)
 {
@@ -391,7 +391,7 @@ static void pad_navigate(int suppress)
 			if (suppress)
 				sym = 0;
 			else if (in_game)
-				sym = (i == NAV_START) ? SDLK_ESCAPE : 0;
+				sym = 0; // Start opens the pause menu through its joystick event, see ReadControls()
 			else switch (i)
 			{
 				case NAV_UP:    sym = SDLK_UP; break;
@@ -449,6 +449,10 @@ static int pad_poll()
 		if (button[i] != Pad.button[i])
 		{
 			Pad.button[i] = button[i];
+			// Start can open the pause menu from inside joy_send_button(); mark the press as seen first,
+			// or the menu's own polling would take it as Enter and close right away.
+			if (i == PAD_BTN_START && button[i])
+				Nav[NAV_START].held = 1;
 			joy_send_button(Pad.button_base + i, button[i]);
 			active = 1;
 		}
@@ -603,6 +607,15 @@ int joy_have_gamepad()
 #else
 	return 0;
 #endif
+}
+
+int joy_gamepad_start_button()
+{
+#ifdef _WIN32
+	if (Pad.enabled)
+		return Pad.button_base + PAD_BTN_START;
+#endif
+	return -1;
 }
 
 int joy_poll()
