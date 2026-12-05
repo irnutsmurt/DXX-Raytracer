@@ -18,7 +18,9 @@ jobs:
         arch: x64
 
     - name: Configure CMake
-      run: cmake --preset directx12-win-ship -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      env:
+        CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+      run: cmake --preset directx12-win-ship
 
     - name: Build
       run: cmake --build ${{github.workspace}}/out/build/directx12-win-ship
