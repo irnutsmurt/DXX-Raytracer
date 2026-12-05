@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     steps:
     - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
       run: cmake --preset directx12-win-ship
 
     - name: Build
-      run: cmake --build ${{github.workspace}}/out/build/directx12-win-ship
+      run: cmake --build ${{github.workspace}}/out/build/directx12-win-ship -- -k 0
 
     - name: Upload exe
       uses: actions/upload-artifact@v4
