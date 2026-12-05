@@ -194,13 +194,6 @@ enum {
 	PAD_NUM_AXES
 };
 
-// Order matters: DefaultKeySettings[1] in kconfig.c refers to these indices.
-enum {
-	PAD_BTN_A, PAD_BTN_B, PAD_BTN_X, PAD_BTN_Y, PAD_BTN_LB, PAD_BTN_RB, PAD_BTN_BACK, PAD_BTN_START,
-	PAD_BTN_LS, PAD_BTN_RS, PAD_BTN_LT, PAD_BTN_RT, PAD_BTN_DUP, PAD_BTN_DRIGHT, PAD_BTN_DDOWN, PAD_BTN_DLEFT,
-	PAD_NUM_BUTTONS
-};
-
 static const char *const pad_axis_names[PAD_NUM_AXES] = { "LS X", "LS Y", "RS X", "RS Y", "LT", "RT" };
 static const char *const pad_button_names[PAD_NUM_BUTTONS] = {
 	"A", "B", "X", "Y", "LB", "RB", "BACK", "START",
@@ -609,11 +602,11 @@ int joy_have_gamepad()
 #endif
 }
 
-int joy_gamepad_start_button()
+int joy_gamepad_button(int pad_button)
 {
 #ifdef _WIN32
 	if (Pad.enabled)
-		return Pad.button_base + PAD_BTN_START;
+		return Pad.button_base + pad_button;
 #endif
 	return -1;
 }

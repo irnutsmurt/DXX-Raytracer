@@ -123,6 +123,8 @@ extern fix	Show_view_text_timer;
 
 extern void CyclePrimary();
 extern void CycleSecondary();
+extern void CyclePrimaryDir(int dir);
+extern void CycleSecondaryDir(int dir);
 extern int	allowed_to_fire_missile(void);
 extern int	allowed_to_fire_flare(void);
 extern void	check_rear_view(void);
@@ -198,6 +200,18 @@ void do_weapon_n_item_stuff()
 		for (i=0;i<Controls.cycle_secondary_count;i++)
 			CycleSecondary ();
 		Controls.cycle_secondary_count = 0;
+	}
+	if (Controls.cycle_primary_back_count > 0)
+	{
+		for (i=0;i<Controls.cycle_primary_back_count;i++)
+			CyclePrimaryDir(-1);
+		Controls.cycle_primary_back_count = 0;
+	}
+	if (Controls.cycle_secondary_back_count > 0)
+	{
+		for (i=0;i<Controls.cycle_secondary_back_count;i++)
+			CycleSecondaryDir(-1);
+		Controls.cycle_secondary_back_count = 0;
 	}
 	if (Controls.select_weapon_count > 0)
 	{
@@ -1394,10 +1408,24 @@ int ReadControls(d_event *event)
 
 	Player_fired_laser_this_frame=-1;
 
-	if (event->type == EVENT_JOYSTICK_BUTTON_DOWN && event_joystick_get_button(event) == joy_gamepad_start_button())
+	if (event->type == EVENT_JOYSTICK_BUTTON_DOWN && event_joystick_get_button(event) == joy_gamepad_button(PAD_BTN_START))
 	{
 		do_gamepad_pause_menu();
 		return 1;
+	}
+
+	// The binding menu only has "cycle forward", so D-pad left/down cycle backwards (unless bound to something else),
+	// making the D-pad a weapon selector together with the default right/up bindings.
+	if (event->type == EVENT_JOYSTICK_BUTTON_DOWN && (PlayerCfg.ControlType & CONTROL_USING_JOYSTICK))
+	{
+		int button = event_joystick_get_button(event);
+		if (!kconfig_joy_button_is_bound(button))
+		{
+			if (button == joy_gamepad_button(PAD_BTN_DLEFT))
+				Controls.cycle_primary_back_count++;
+			else if (button == joy_gamepad_button(PAD_BTN_DDOWN))
+				Controls.cycle_secondary_back_count++;
+		}
 	}
 
 	if (Player_exploded) {

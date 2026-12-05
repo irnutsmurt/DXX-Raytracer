@@ -163,7 +163,8 @@ void InitWeaponOrdering ()
 	PlayerCfg.SecondaryOrder[i]=DefaultSecondaryOrder[i];
  }
 
-void CyclePrimary ()
+// dir is 1 for the next weapon, -1 for the previous one
+void CyclePrimaryDir (int dir)
 {
 	int cur_order_slot = POrderList(Primary_weapon);
 	if(Primary_weapon == LASER_INDEX && Players[Player_num].flags & PLAYER_FLAGS_QUAD_LASERS) {
@@ -177,14 +178,16 @@ void CyclePrimary ()
 	while (loop<(MAX_PRIMARY_WEAPONS+2))
 	{
 		loop++;
-		cur_order_slot++; // next slot
+		cur_order_slot += dir; // next slot
 		if (cur_order_slot >= MAX_PRIMARY_WEAPONS+2) // loop if necessary
 			cur_order_slot = 0;
+		if (cur_order_slot < 0)
+			cur_order_slot = use_restricted_autoselect ? autoselect_order_slot-1 : MAX_PRIMARY_WEAPONS+1;
 		if (cur_order_slot == autoselect_order_slot) // what to to with non-autoselect weapons?
 		{
 			if (use_restricted_autoselect)
 			{
-				cur_order_slot = 0; // loop over or ...
+				cur_order_slot = (dir > 0) ? 0 : autoselect_order_slot-1; // loop over or ...
 			}
 			else
 			{
@@ -204,7 +207,13 @@ void CyclePrimary ()
 	}
 }
 
-void CycleSecondary ()
+void CyclePrimary ()
+{
+	CyclePrimaryDir(1);
+}
+
+// dir is 1 for the next weapon, -1 for the previous one
+void CycleSecondaryDir (int dir)
 {
 	int cur_order_slot = SOrderList(Secondary_weapon), desired_weapon = Secondary_weapon, loop=0;
 	const int autoselect_order_slot = SOrderList(255);
@@ -213,14 +222,16 @@ void CycleSecondary ()
 	while (loop<(MAX_SECONDARY_WEAPONS+1))
 	{
 		loop++;
-		cur_order_slot++; // next slot
+		cur_order_slot += dir; // next slot
 		if (cur_order_slot >= MAX_SECONDARY_WEAPONS+1) // loop if necessary
 			cur_order_slot = 0;
+		if (cur_order_slot < 0)
+			cur_order_slot = use_restricted_autoselect ? autoselect_order_slot-1 : MAX_SECONDARY_WEAPONS;
 		if (cur_order_slot == autoselect_order_slot) // what to to with non-autoselect weapons?
 		{
 			if (use_restricted_autoselect)
 			{
-				cur_order_slot = 0; // loop over or ...
+				cur_order_slot = (dir > 0) ? 0 : autoselect_order_slot-1; // loop over or ...
 			}
 			else
 			{
@@ -235,6 +246,11 @@ void CycleSecondary ()
 			return;
 		}
 	}
+}
+
+void CycleSecondary ()
+{
+	CycleSecondaryDir(1);
 }
 
 //	------------------------------------------------------------------------------------

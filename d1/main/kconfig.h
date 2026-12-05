@@ -39,6 +39,7 @@ typedef struct _control_info {
 	ubyte fire_primary_state, fire_primary_count, fire_secondary_state, fire_secondary_count, fire_flare_count, drop_bomb_count;
 	ubyte automap_state, automap_count;
 	ubyte cycle_primary_count, cycle_secondary_count, select_weapon_count;
+	ubyte cycle_primary_back_count, cycle_secondary_back_count;
 	fix joy_axis[JOY_MAX_AXES], raw_joy_axis[JOY_MAX_AXES], mouse_axis[3], raw_mouse_axis[3];
 } control_info;
 
@@ -61,6 +62,7 @@ extern const ubyte DefaultKeySettings[3][MAX_CONTROLS];
 
 extern void kc_set_controls();
 extern int kconfig_is_changing(); // a binding in the controls menu is waiting for input
+extern int kconfig_joy_button_is_bound(int button);
 
 //set the cruise speed to zero
 extern void reset_cruise(void);
